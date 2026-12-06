@@ -1,35 +1,27 @@
 class Solution {
 public:
     vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
-        unordered_map<int, vector<int>> into;  // into[b]: the starts of the pairs that end with b
-        unordered_map<int, int> exits;
-        for (auto& p : pairs) {
-            into[p[1]].push_back(p[0]);
-            ++exits[p[0]];
+        unordered_map<int,vector<int>>adj;
+        unordered_map<int,int>cnt;
+        for(int i=0;i<pairs.size();i++){
+            adj[pairs[i][0]].push_back(pairs[i][1]);
+            cnt[pairs[i][0]]++;cnt[pairs[i][1]]--;
         }
-
-        int last = pairs[0][1];  // anything on a cycle
-        for (auto& [b, starts] : into)
-            if ((int)starts.size() > exits[b]) {  // more entries than exits
-                last = b;
-                break;
-            }
-
-        vector<vector<int>> ans;
-        vector<int> stack = {last};
-        while (!stack.empty()) {
-            auto& starts = into[stack.back()];
-            if (!starts.empty()) {
-                stack.push_back(starts.back());
-                starts.pop_back();
-            } else {
-                int a = stack.back();
-                stack.pop_back();
-                if (!stack.empty())
-                    ans.push_back({a, stack.back()});
+        int start=pairs[0][0];
+        for(auto &it:cnt){
+            if(it.second==1){
+                start=it.first;
             }
         }
-
+        vector<int>vec;vec.push_back(start);vector<int>path;vector<vector<int>>ans;
+        while(!vec.empty()){
+            int val=vec.back();
+            if(adj[val].empty()){path.push_back(val);vec.pop_back();}
+            else{vec.push_back(adj[val].back());adj[val].pop_back();}
+        }
+        for(int i=path.size()-1;i>0;i--){
+            ans.push_back({path[i],path[i-1]});
+        }
         return ans;
     }
 };
